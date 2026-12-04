@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Start playing | MonoBoardBank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--canvas:#f7f4eb;--card:#fdfbf7;--card-low:#f3efe4;--card-high:#ebe5d6;--ink:#1e293b;--fg:#111c2d;--muted:#5c3f3d;--primary:#b20015;--primary-bright:#d92228;--secondary:#175eae;--tertiary:#006448;--amber:#f59e0b;--danger:#ba1a1a;--danger-soft:#ffdad6;--on-color:#fff;
+--display:"Outfit",system-ui,sans-serif;--sans:"Plus Jakarta Sans",system-ui,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--canvas:#141a24;--card:#1c2433;--card-low:#18202d;--card-high:#263143;--ink:#e8e2d0;--fg:#f1ede0;--muted:#c9b5b2;--danger-soft:#4a1d1d;--danger:#ffb4ab}}
+:root[data-theme="dark"]{--canvas:#141a24;--card:#1c2433;--card-low:#18202d;--card-high:#263143;--ink:#e8e2d0;--fg:#f1ede0;--muted:#c9b5b2;--danger-soft:#4a1d1d;--danger:#ffb4ab}
+*,*:before,*:after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--canvas);color:var(--fg);font-family:var(--sans);line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.display{font-family:var(--display);letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;border-bottom:2px solid var(--ink);background:color-mix(in oklab,var(--canvas) 95%,transparent);backdrop-filter:blur(8px)}
+.bar{max-width:72rem;margin:auto;height:4rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:0 1rem}
+.logo{display:flex;align-items:center;gap:.75rem;min-height:2.75rem}
+.logo i{font-style:normal;width:2.5rem;height:2.5rem;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:.5rem;background:var(--primary-bright);color:#fff;font:800 1.125rem var(--display);box-shadow:0 3px 0 0 var(--ink)}
+.logo b{font:800 1.25rem var(--display);letter-spacing:-.025em;color:var(--primary)}
+nav{display:flex;gap:.25rem;align-items:center}
+nav a{padding:.5rem .75rem;border-radius:.5rem;font-size:.875rem;font-weight:700}
+nav a:hover{background:var(--card-high)}
+main{max-width:72rem;margin:auto;padding:2rem 1rem 4rem}
+h1{font-size:2.25rem;font-weight:800;line-height:1.1}
+.lead{color:var(--muted);margin:.5rem 0 2rem;max-width:36rem}
+.grid{display:grid;gap:2rem;align-items:start;grid-template-columns:1fr}
+@media (min-width:64rem){.grid{grid-template-columns:1fr 1fr}main{padding-top:3rem}}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:1rem;box-shadow:0 8px 0 0 var(--ink);overflow:hidden;display:flex;flex-direction:column}
+.band{display:flex;justify-content:space-between;align-items:center;padding:.75rem 1.25rem;border-bottom:2px solid var(--ink);color:#fff;font:700 1rem var(--display);text-transform:uppercase;letter-spacing:.025em}
+.band.g{background:var(--tertiary)}.band.b{background:var(--secondary)}
+.chip{border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);border-radius:9999px;padding:.125rem .5rem;font-size:.6875rem;font-weight:800;letter-spacing:.06em}
+.body{display:flex;flex-direction:column;gap:1.25rem;padding:1.25rem;flex:1}
+@media (min-width:40rem){.body{padding:1.5rem}}
+h2{font-size:1.5rem;font-weight:700}
+.muted{color:var(--muted)}.sm{font-size:.875rem}
+.label{display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.step{display:flex;align-items:center;gap:.5rem;font:700 1rem var(--display)}
+.step span{width:1.75rem;height:1.75rem;border-radius:9999px;background:var(--ink);color:var(--canvas);display:inline-flex;align-items:center;justify-content:center;font-size:.875rem}
+.step em{font-style:normal;font-size:.75rem;color:var(--muted);margin-left:auto;font-weight:600}
+.field{width:100%;min-height:3rem;background:var(--card);color:var(--fg);border:2px solid var(--ink);border-radius:.5rem;padding:0 1rem;font-size:1rem}
+.namebox{display:flex;align-items:center;gap:.5rem;background:var(--card-low);border:2px solid var(--ink);border-radius:.75rem;padding:.5rem}
+.namebox input{flex:1;min-width:0;background:transparent;border:0;min-height:2.75rem;padding:0 .5rem;font:600 1rem var(--sans);color:var(--fg)}
+.namebox input:focus-visible{outline:none}
+.av{width:2.75rem;height:2.75rem;border-radius:9999px;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:var(--c,#d92228);flex-shrink:0}
+.tokens{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.tok{display:flex;flex-direction:column;align-items:center;gap:.125rem;padding:.5rem;background:var(--card);border:2px solid var(--ink);border-radius:.75rem;cursor:pointer;color:var(--fg);font:600 .75rem var(--sans);min-height:4.5rem}
+.tok span{font-size:1.5rem}.tok small{font-size:.625rem;color:var(--muted);font-weight:700;text-transform:uppercase}
+.tok[aria-pressed=true]{background:var(--amber);box-shadow:0 3px 0 0 var(--ink);transform:translateY(-2px);color:#111}
+.tok[aria-pressed=true] small{color:#111}
+.colors{display:flex;flex-wrap:wrap;gap:.75rem}
+.col{width:2.75rem;height:2.75rem;border-radius:9999px;border:2px solid var(--ink);background:var(--c);cursor:pointer;color:#fff;font-weight:800}
+.col[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}
+.money{font-family:var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.03em;font-weight:800}
+.cash{height:3.5rem;font-size:1.5rem;color:var(--tertiary)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.btn{min-height:2.75rem;border:2px solid var(--ink);border-radius:.5rem;box-shadow:0 4px 0 0 var(--ink);font:700 1rem var(--display);display:inline-flex;justify-content:center;align-items:center;gap:.5rem;padding:.625rem 1.25rem;cursor:pointer;transition:transform 80ms,box-shadow 80ms;color:inherit}
+.btn:active{box-shadow:0 1px 0 0 var(--ink);transform:translateY(3px)}
+.btn.sm2{min-height:2.5rem;padding:.25rem .5rem;font-size:.875rem}
+.plain{background:var(--card);color:var(--ink)}.tert{background:var(--tertiary);color:#fff}.prim{background:var(--primary-bright);color:#fff}.sec{background:var(--secondary);color:#fff}
+.lg{min-height:3.5rem;font-size:1.125rem;width:100%;margin-top:auto}
+.code{height:4rem;text-align:center;font:800 1.875rem var(--display);letter-spacing:.35em;text-transform:uppercase}
+.alert{border:2px solid var(--danger);background:var(--danger-soft);color:var(--danger);border-radius:.5rem;padding:.75rem;font-weight:600}
+.ok{border:2px solid var(--ink);background:color-mix(in oklab,var(--amber) 20%,transparent);border-radius:.75rem;padding:1rem;text-align:center}
+.ok b{display:block;font:800 2rem var(--display);letter-spacing:.3em;margin:.25rem 0}
+.err{color:var(--danger);font-weight:600}
+footer{border-top:2px solid var(--ink);padding:1.5rem 1rem;text-align:center;font-size:.75rem;color:var(--muted)}
+footer p{max-width:42rem;margin:.5rem auto 0}
+footer a{margin:0 .5rem;font-weight:700}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+<style>
+.plist{display:flex;flex-direction:column;gap:.5rem}
+.prow{display:flex;align-items:center;gap:.75rem;border:2px solid var(--ink);border-radius:.75rem;padding:.5rem .75rem;background:var(--card-low)}
+.prow b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pchip{border:2px solid var(--ink);border-radius:9999px;padding:.05rem .5rem;font-size:.6875rem;font-weight:800;text-transform:uppercase}
+.big{font:800 2.5rem var(--display);letter-spacing:.3em;text-align:center}
+.tok:disabled{opacity:.4;cursor:not-allowed}
+main.narrow{max-width:36rem}
+</style>
+<style>
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;position:sticky;top:calc(4rem + env(safe-area-inset-top,0px) + 2px);z-index:30;background:var(--canvas);padding:.5rem 0 .75rem}
+.tabs button{min-height:3rem;border:2px solid var(--ink);border-radius:.5rem;background:var(--card);color:var(--fg);font:800 1rem var(--display);letter-spacing:.05em;cursor:pointer;box-shadow:0 4px 0 0 var(--ink)}
+.tabs button[aria-selected=true]{background:var(--amber);color:#111;transform:translateY(2px);box-shadow:0 2px 0 0 var(--ink)}
+.stack{display:flex;flex-direction:column;gap:1.5rem}
+.sndbar{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.sndbar input[type=range],.durrow input{flex:1;accent-color:var(--primary-bright);min-height:2rem}
+.acct{flex-direction:row;align-items:center;gap:1rem}
+.av.big{width:4.5rem;height:4.5rem;font-size:2.25rem}
+.bal{font-size:2.5rem;line-height:1.1;color:var(--tertiary);display:block}
+.bal.up{animation:flashUp .8s}.bal.down{animation:flashDown .8s}
+@keyframes flashUp{30%{color:#16a34a;transform:scale(1.08)}}
+@keyframes flashDown{30%{color:var(--primary-bright);transform:scale(.95)}}
+.bkbadge{display:inline-block;border:3px solid var(--ink);background:#6b7280;color:#fff;font:800 1.25rem var(--display);letter-spacing:.12em;padding:.15rem .75rem;border-radius:.5rem;transform:rotate(-4deg)}
+.pot{display:flex;justify-content:space-between;align-items:center;border:2px solid var(--ink);border-radius:1rem;box-shadow:0 6px 0 0 var(--ink);background:var(--amber);color:#111;padding:1rem 1.25rem;font:800 1.125rem var(--display)}
+.pot .money{font-size:1.75rem}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.seg button{min-height:2.75rem;border:2px solid var(--ink);border-radius:.5rem;background:var(--card);color:var(--fg);font:700 .9rem var(--display);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--secondary);color:#fff}
+.recips{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin-top:.5rem}
+.rc{display:flex;align-items:center;gap:.5rem;min-height:3rem;padding:.25rem .5rem;border:2px solid var(--ink);border-radius:.75rem;background:var(--card);color:var(--fg);cursor:pointer;font:700 .875rem var(--sans);text-align:left}
+.rc .av{width:2rem;height:2rem;font-size:1.1rem}
+.rc span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc[aria-pressed=true]{background:var(--amber);color:#111;box-shadow:0 3px 0 0 var(--ink);transform:translateY(-2px)}
+.prow.bk{opacity:.6;filter:grayscale(1)}
+.pn{flex:1;min-width:0}.pn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pmeta{display:flex;gap:.35rem;margin-top:.2rem;flex-wrap:wrap}
+.pot.tap{cursor:pointer}.pot.tap:active{transform:translateY(3px);box-shadow:0 3px 0 0 var(--ink)}
+.ptok{display:inline-flex;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;flex-shrink:0;background:#1d4ed8;color:#fff;border:3px solid #fff;border-radius:.45rem;box-shadow:0 0 0 2px var(--ink);font:800 1.5rem/1 var(--display);animation:pop .3s}
+.ptok.mini{width:1.2rem;height:1.2rem;border-width:2px;border-radius:.25rem;box-shadow:0 0 0 1.5px var(--ink);font-size:.8rem;animation:none}
+.tokrow{display:flex;align-items:center;gap:1rem}
+.toks{display:flex;gap:.6rem;flex-wrap:wrap;flex:1;padding:.25rem}
+.tokrow .money{font-size:1.75rem}
+.tkc{display:inline-flex;align-items:center;gap:.25rem}
+.prow.lead{background:var(--amber);color:#111;box-shadow:0 3px 0 0 var(--ink)}
+.crown{font-size:1.5rem;line-height:1;animation:pop .3s}
+.av.bk,.rc .av.bk{filter:grayscale(1);background:#9ca3af}
+.pchip.bkc{background:#6b7280;color:#fff}
+.hist{display:flex;flex-direction:column;gap:.5rem;max-height:24rem;overflow-y:auto}
+.hrow{display:flex;justify-content:space-between;gap:.75rem;align-items:center;border:2px solid var(--ink);border-radius:.75rem;padding:.5rem .75rem;background:var(--card-low);font-size:.875rem}
+.hrow small{display:block;color:var(--muted);font-size:.7rem}
+.hrow .amt{font:800 1rem var(--display);white-space:nowrap}
+.amt.in{color:var(--tertiary)}.amt.out{color:var(--primary)}
+.win{border:3px solid var(--ink);border-radius:1rem;background:var(--amber);color:#111;text-align:center;padding:1rem;font:800 1.5rem var(--display);margin-bottom:1rem}
+.btn.danger{background:var(--danger);color:#fff}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem;overflow-y:auto}
+.toasts{position:fixed;left:0;right:0;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:120;display:flex;flex-direction:column;align-items:center;gap:.5rem;pointer-events:none;padding:0 1rem}
+.toast{pointer-events:auto;max-width:26rem;width:100%;border:2px solid var(--ink);border-radius:.75rem;box-shadow:0 4px 0 0 var(--ink);background:var(--card);padding:.75rem 1rem;font-weight:700;animation:pop .25s}
+.toast.in{background:var(--tertiary);color:#fff}.toast.bad{background:var(--danger-soft);color:var(--danger)}.toast.info{background:var(--secondary);color:#fff}
+@keyframes pop{from{transform:translateY(1rem);opacity:0}}
+.wheelwrap{width:min(100%,72vh);max-width:34rem;margin:0 auto}
+.wheelwrap svg{width:100%;height:auto;display:block;overflow:visible}
+.durrow{display:flex;align-items:center;gap:.75rem;font-weight:700;font-size:.875rem}
+.durrow label{white-space:nowrap}
+.prize{display:flex;gap:.75rem;align-items:center;border:2px solid var(--ink);border-radius:.75rem;padding:.5rem .75rem;background:var(--card-low)}
+.prize.hit{background:var(--amber);color:#111}
+.dot{width:1rem;height:1rem;border-radius:9999px;border:2px solid var(--ink);flex-shrink:0}
+.prize b{min-width:6rem}.prize span{font-size:.8rem}
+</style>
+<style>
+/* ===== punchy motion ===== */
+@keyframes pop{from{transform:translateY(1.5rem) scale(.9);opacity:0}60%{transform:translateY(-.3rem) scale(1.04)}}
+@keyframes flashUp{30%{color:#16a34a;transform:scale(1.18)}}
+@keyframes flashDown{30%{color:var(--primary-bright);transform:scale(.9)}}
+.bal{transform-origin:left center}
+.rel{position:relative}
+.dpop{position:absolute;right:0;top:0;font:800 1.5rem var(--display);pointer-events:none;white-space:nowrap;text-shadow:0 2px 0 var(--canvas);animation:dpop 1.2s ease-out forwards}
+.dpop.up{color:var(--tertiary)}.dpop.down{color:var(--primary-bright)}
+@keyframes dpop{0%{opacity:0;transform:translateY(.8rem) scale(.6)}20%{opacity:1;transform:translateY(-.5rem) scale(1.25)}100%{opacity:0;transform:translateY(-3rem) scale(1)}}
+#tBank,#tSpin{animation:tabIn .3s cubic-bezier(.2,1.2,.3,1)}
+@keyframes tabIn{from{opacity:0;transform:translateY(14px)}}
+.modal>.card{animation:modalIn .32s cubic-bezier(.2,1.5,.4,1)}
+@keyframes modalIn{from{opacity:0;transform:scale(.85) translateY(20px)}}
+.rc[aria-pressed=true],.tok[aria-pressed=true]{animation:selPop .3s cubic-bezier(.2,1.8,.4,1)}
+@keyframes selPop{0%{transform:scale(.92)}55%{transform:scale(1.07) translateY(-4px)}100%{transform:translateY(-2px)}}
+.tabs button:active,.rc:active,.seg button:active{transform:scale(.95)}
+#spinBtn:not(:disabled):not(:active){animation:btnPulse 1.6s ease-in-out infinite}
+@keyframes btnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+#ptr{transform-box:fill-box;transform-origin:50% 0}
+@keyframes ptrKick{0%{transform:rotate(-24deg)}100%{transform:rotate(0)}}
+.rpop,.prize.hit{animation:rpop .5s cubic-bezier(.2,1.7,.4,1)}
+@keyframes rpop{0%{transform:scale(.7);opacity:.3}100%{transform:none;opacity:1}}
+.pot.bump{animation:potBump .55s}
+@keyframes potBump{35%{transform:scale(1.07) rotate(-1.2deg)}70%{transform:scale(.99) rotate(.6deg)}}
+.crown{animation:pop .3s,bob 2.2s ease-in-out .3s infinite}
+@keyframes bob{50%{transform:translateY(-3px) rotate(9deg)}}
+.bkbadge{animation:stamp .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes stamp{from{transform:scale(3.2) rotate(-35deg);opacity:0}}
+.hrow.fresh{animation:slideIn .5s cubic-bezier(.2,1.4,.3,1)}
+@keyframes slideIn{from{transform:translateX(-1.5rem);opacity:0;background:var(--amber)}}
+@media (prefers-reduced-motion:reduce){#spinBtn,.crown{animation:none!important}}
+/* ===== JACKPOT overlay ===== */
+.jp{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;background:rgba(55,55,55,.6);-webkit-backdrop-filter:grayscale(1) blur(3px);backdrop-filter:grayscale(1) blur(3px);animation:jpFade .3s ease-out}
+.jp.out{animation:jpOut .4s ease-in forwards}
+@keyframes jpFade{from{opacity:0}}
+@keyframes jpOut{to{opacity:0}}
+.jp-pop{display:flex;flex-direction:column;align-items:center;text-align:center;animation:jpIn .6s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes jpIn{from{transform:scale(.1);opacity:0}}
+.jp-lbl{font:800 clamp(1.1rem,5vw,1.6rem) var(--display);letter-spacing:.08em;color:#fff;text-shadow:0 3px 0 #000}
+.jp-s{font:800 min(76vw,50vh)/.95 var(--display);background:linear-gradient(160deg,#fff7b8 0%,#ffd43b 30%,#f59e0b 58%,#b45309 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:.02em #7a4a00;filter:drop-shadow(0 .04em 0 #7a4a00) drop-shadow(0 0 .1em rgba(255,200,0,.85));transform-origin:50% 55%;animation:jpWig .85s cubic-bezier(.45,.05,.55,.95) infinite alternate}
+@keyframes jpWig{from{transform:rotate(-16deg) scale(1)}to{transform:rotate(16deg) scale(1.07)}}
+.jp-amt{font:800 clamp(2rem,10vw,3.5rem) var(--display);color:#ffd43b;-webkit-text-stroke:2px #7a4a00;paint-order:stroke fill;text-shadow:0 4px 0 #7a4a00}
+</style>
+<style>
+/* ===== luxe: gold, gloss & gentle shine ===== */
+:root{--gold-1:#fff3b0;--gold-2:#ffd43b;--gold-3:#f5a800;--gold-4:#b8760a;--gold-ink:#2b1700}
+body{background:radial-gradient(120% 55% at 50% -8%,color-mix(in oklab,var(--gold-2) 17%,transparent),transparent 62%),var(--canvas);background-attachment:fixed}
+.money{font-variant-numeric:tabular-nums}
+.tabs{background:color-mix(in oklab,var(--canvas) 62%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.card{box-shadow:0 8px 0 0 var(--ink),0 16px 30px -12px rgba(0,0,0,.28)}
+.band.g,.band.b{background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 65%)}
+.btn.prim,.btn.tert,.btn.danger{background-image:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 52%,rgba(0,0,0,.1))}
+.ptok{background-image:linear-gradient(160deg,#4f8dff,#1d4ed8 55%,#1e3a8a)}
+@keyframes goldFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes goldGlow{0%,100%{filter:drop-shadow(0 0 9px rgba(255,190,30,.35))}50%{filter:drop-shadow(0 0 22px rgba(255,205,70,.75))}}
+@keyframes sheen{0%,62%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+
+/* tabs + selections: warm gold instead of flat amber */
+.tabs button[aria-selected=true]{background-image:linear-gradient(180deg,#ffe98a,#f5a800);color:var(--gold-ink)}
+.rc[aria-pressed=true],.tok[aria-pressed=true]{background-image:linear-gradient(180deg,#ffe98a,#f5a800);color:var(--gold-ink)}
+
+/* wallet: dark emerald card with a gold shine */
+.wallet{position:relative;background:linear-gradient(145deg,#0a3a2d 0%,#06503b 55%,#082c25 100%)}
+.wallet .band.g{background:transparent;border-bottom:1px solid rgba(255,215,100,.4);color:#ffe9a3}
+.wallet .muted{color:#a9d3c3}
+.wallet .bal{color:#ffe58a;text-shadow:0 0 20px rgba(255,200,40,.35)}
+.wallet .av.big{border-color:var(--gold-2);box-shadow:0 0 0 3px rgba(255,212,59,.25)}
+.wallet::before,.wallet::after{content:"";position:absolute;inset:0;pointer-events:none;transform:translateX(-130%)}
+.wallet::after{background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.1) 49%,transparent 60%);animation:sheen 8s ease-in-out infinite}
+.wallet::before{background:linear-gradient(115deg,transparent 28%,rgba(255,226,120,.55) 48%,transparent 68%);z-index:1}
+.wallet.gain::before{animation:sheen .9s ease-out}
+@keyframes flashUp{30%{color:#8dffbd;transform:scale(1.18);text-shadow:0 0 26px rgba(141,255,189,.85)}}
+@keyframes flashDown{30%{color:#ff9d92;transform:scale(.9);text-shadow:0 0 22px rgba(255,120,100,.7)}}
+
+/* Free Parking pot: rich flowing gold + soft breathing glow */
+.pot{background:linear-gradient(115deg,#d68a00 0%,#ffd43b 24%,#fff6c4 42%,#ffd43b 58%,#f5a800 80%,#d68a00 100%);background-size:260% 100%;color:var(--gold-ink);animation:goldFlow 7s ease-in-out infinite,goldGlow 3.6s ease-in-out infinite}
+.pot.bump{animation:potBump .55s,goldFlow 7s ease-in-out infinite,goldGlow 3.6s ease-in-out infinite}
+.pot .money{text-shadow:0 1px 0 rgba(255,255,255,.55)}
+
+/* richest player */
+.prow.lead{background:linear-gradient(115deg,#f5a800,#ffd43b 28%,#fff3b0 50%,#ffd43b 72%,#f5a800);background-size:260% 100%;animation:goldFlow 8s ease-in-out infinite;box-shadow:0 3px 0 0 var(--ink),0 0 18px rgba(255,190,30,.4)}
+
+/* spin button: soft gold ring instead of a bounce */
+#spinBtn:not(:disabled):not(:active){animation:spinRing 2.4s ease-out infinite}
+@keyframes spinRing{0%{box-shadow:0 4px 0 0 var(--ink),0 0 0 0 rgba(255,200,40,.6)}70%,100%{box-shadow:0 4px 0 0 var(--ink),0 0 0 14px rgba(255,200,40,0)}}
+
+/* wheel: lit rim */
+.bulb{fill:#fffdf0;stroke:var(--gold-4);stroke-width:.5;animation:bulb 2.8s ease-in-out infinite}
+.bulb.b1{animation-delay:-1.4s}
+@keyframes bulb{0%,100%{opacity:1}50%{opacity:.35}}
+#wheelSvg.spinning .bulb{animation-duration:.45s}
+#wheelSvg.spinning .bulb.b1{animation-delay:-.225s}
+#ptr{filter:drop-shadow(0 0 4px rgba(255,200,40,.9))}
+
+@media (prefers-reduced-motion:reduce){.pot,.pot.bump,.prow.lead,.wallet::after,.bulb,#spinBtn{animation:none!important}}
+</style>
+<style>
+/* ===== No token! ===== */
+.stick{position:sticky;top:calc(4rem + env(safe-area-inset-top,0px) + 2px);z-index:30;background:color-mix(in oklab,var(--canvas) 62%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);margin:0 -.25rem;padding:0 .25rem}
+.stick .tabs{position:static;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.nt{display:flex;align-items:center;gap:.6rem;margin:.5rem 0 0;padding:.4rem .8rem;border:2px solid var(--ink);border-radius:.75rem;color:var(--gold-ink);background:linear-gradient(115deg,#d68a00,#ffd43b 25%,#fff3b0 45%,#ffd43b 62%,#f5a800 85%,#d68a00);background-size:260% 100%;box-shadow:0 3px 0 0 var(--ink),0 0 16px rgba(255,190,30,.45);animation:goldFlow 7s ease-in-out infinite,ntIn .4s cubic-bezier(.2,1.5,.4,1)}
+.nt-txt{font:800 1rem/1.1 var(--display);letter-spacing:.02em}
+.nt-txt small{display:block;font:700 .65rem var(--sans);letter-spacing:.05em;text-transform:uppercase;opacity:.85}
+.nt b{margin-left:auto;font:800 1.55rem var(--display);font-variant-numeric:tabular-nums}
+.nt.hot b{animation:ntHot 1s ease-in-out infinite}
+@keyframes ntIn{from{transform:translateY(-.8rem) scale(.95);opacity:0}}
+@keyframes ntHot{50%{transform:scale(1.15)}}
+.hatwrap{position:relative;width:min(68vw,40vh);aspect-ratio:1;animation:ntWig .9s cubic-bezier(.45,.05,.55,.95) infinite alternate;filter:drop-shadow(0 0 .7rem rgba(255,200,40,.7))}
+.hatwrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hatwrap .ban{animation:banSlam .5s cubic-bezier(.2,1.6,.4,1) .55s both;filter:drop-shadow(0 5px 0 rgba(0,0,0,.45))}
+.hatwrap.noban .ban{display:none}
+.hatwrap.sm{width:2.3rem;animation:none;filter:none;flex-shrink:0}
+.hatwrap.sm .ban{animation:none;filter:none}
+@keyframes banSlam{from{transform:scale(3.6) rotate(-35deg);opacity:0}60%{opacity:1}}
+@keyframes ntWig{from{transform:rotate(-12deg) scale(1)}to{transform:rotate(12deg) scale(1.05)}}
+@keyframes thud{0%,100%{transform:translate(0)}25%{transform:translate(-6px,4px)}50%{transform:translate(6px,-3px)}75%{transform:translate(-3px,2px)}}
+.nt-over .jp-pop{animation:jpIn .6s cubic-bezier(.2,1.7,.4,1) both,thud .35s ease-out .9s}
+.jp-sub{margin-top:.5rem;font:800 clamp(1rem,5vw,1.5rem) var(--display);letter-spacing:.06em;color:#ffd43b;-webkit-text-stroke:1.5px #7a4a00;paint-order:stroke fill;text-shadow:0 3px 0 #7a4a00}
+@media (prefers-reduced-motion:reduce){.nt{animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<a class="logo" href="#" aria-label="MonoBoardBank"><i>MB</i><b>MonoBoardBank</b></a>
+<nav aria-label="Main"><a href="#">Home</a><a href="#/" class="btn prim sm2">Play</a></nav>
+</div></header>
+<main id="vPlay">
+<div class="ok" id="resume" hidden><p><b style="font:800 1rem var(--display);letter-spacing:0;margin:0;display:block">You have a game in progress</b></p><p class="sm muted">Lost connection or closed the tab? Jump right back in.</p><a class="btn tert" href="#/" style="margin-top:.5rem">Return to my game</a></div>
+<h1>Start playing</h1>
+<p class="lead">Create a new game table, or join one with the code from the host’s screen.</p>
+<div class="grid">
+
+<form class="card" id="createForm" novalidate aria-labelledby="ch">
+<div class="band g"><span>Create a game</span><span class="chip">HOST</span></div>
+<div class="body">
+<div><h2 id="ch">Start a new table</h2><p class="muted">You’ll get a join code to share with everyone at your table.</p></div>
+<p class="alert" id="cErr" role="alert" hidden></p>
+<div><label class="step" for="hostName"><span>1</span>Your name</label>
+<div class="namebox" style="margin-top:.5rem"><div class="av" id="preview">🎩</div><input id="hostName" maxlength="24" autocomplete="nickname" placeholder="e.g. Boardwalk Baron"></div></div>
+<div><div class="step"><span>2</span>Choose your token<em id="avail"></em></div><div class="tokens" id="tokens" style="margin-top:.5rem"></div></div>
+<div><div class="step"><span>3</span>Choose a colour<em id="colName"></em></div><div class="colors" id="colors" style="margin-top:.5rem"></div></div>
+<div style="display:flex;flex-direction:column;gap:.5rem">
+<label class="label muted" for="cash">Starting cash per player</label>
+<input id="cash" class="field money cash" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="1500">
+<div class="quick" id="quick"></div>
+<p class="sm muted">Tap to edit. You can still change it in the lobby before starting.</p></div>
+<button class="btn prim lg" type="submit">Create game</button>
+</div></form>
+
+<form class="card" id="joinForm" novalidate aria-labelledby="jh">
+<div class="band b"><span>Join a game</span><span class="chip">PLAYER</span></div>
+<div class="body">
+<div><h2 id="jh">Join an existing game</h2><p class="muted">Enter the code shown on the host’s screen.</p></div>
+<div style="display:flex;flex-direction:column;gap:.5rem">
+<label class="label" for="joinCode">Join code</label>
+<input id="joinCode" class="field code" maxlength="7" autocapitalize="characters" autocomplete="off">
+<p class="sm muted" id="jHint">6 letters/numbers from the host’s screen</p></div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:.5rem">
+<button class="btn sec lg" type="submit">Next: choose your name</button>
+<p class="sm muted" style="text-align:center">No account needed.</p></div>
+</div></form>
+
+</div></main>
+<main id="vJoin" class="narrow" hidden>
+<h1>Choose your name &amp; token</h1>
+<p class="lead">Pick how other players will see you at the table.</p>
+<form class="card" id="nameForm" novalidate>
+<div class="band b"><span>Joining game <span id="jCode"></span></span><span class="chip" id="seats"></span></div>
+<div class="body">
+<p class="alert" id="nErr" role="alert" hidden></p>
+<div><label class="step" for="pName"><span>1</span>Your name</label>
+<div class="namebox" style="margin-top:.5rem"><div class="av" id="jPreview">🎩</div><input id="pName" maxlength="24" autocomplete="nickname"></div></div>
+<div><div class="step"><span>2</span>Choose your token</div><div class="tokens" id="jtokens" style="margin-top:.5rem"></div></div>
+<div><div class="step"><span>3</span>Choose a colour</div><div class="colors" id="jcolors" style="margin-top:.5rem"></div></div>
+<button class="btn sec lg" type="submit">Enter game table</button>
+</div></form>
+</main>
+<main id="vGame" class="narrow" hidden>
+<p class="alert" id="gErr" role="alert" hidden></p>
+<div id="lobby"><div class="card"><div class="band g"><span>Game code</span><span class="chip" id="gStatus"></span></div>
+<div class="body">
+<div class="big" id="gCode"></div>
+<p class="sm muted" style="text-align:center">Share this join code</p>
+<div class="plist" id="plist"></div>
+<p class="sm muted" id="gMsg"></p>
+<button class="btn tert lg" id="startBtn" hidden>Start game</button>
+</div></div></div>
+
+<div id="live" hidden>
+<div class="stick"><div class="nt" id="nt" role="timer" hidden><span class="hatwrap sm" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="#hatCoin"/></svg><svg class="ban" viewBox="0 0 200 200"><use href="#banSign"/></svg></span><span class="nt-txt">NO TOKEN!<small id="ntWho"></small></span><b id="ntClock">15:00</b></div>
+<div class="tabs" role="tablist" aria-label="Game sections">
+<button role="tab" id="tabBank" aria-selected="true" data-tab="bank">BANK</button>
+<button role="tab" id="tabSpin" aria-selected="false" data-tab="spin">SPINNER</button></div></div>
+<div class="sndbar"><button class="btn sm2 plain" id="muteBtn" aria-pressed="false" aria-label="Mute sounds">🔊</button><input type="range" id="vol" min="0" max="100" aria-label="Volume"><span class="chip" style="background:var(--ink);color:var(--canvas)" id="liveCode"></span></div>
+<div class="win" id="winBanner" hidden></div>
+
+<section id="tBank" class="stack" role="tabpanel" aria-labelledby="tabBank">
+<div class="card wallet" id="wallet"><div class="band g"><span>Your account</span><span class="chip" id="liveStatus"></span></div>
+<div class="body acct"><div class="av big" id="myAv"></div><div class="rel"><div class="sm muted" id="myName"></div><span class="money bal" id="myBal"></span><span class="bkbadge" id="myBk" hidden>BANKRUPT</span></div></div></div>
+<div class="pot" id="potCard"><span style="display:flex;align-items:center;gap:.6rem"><span class="ptok" aria-hidden="true">P</span><span>Free Parking<small id="potHint" hidden style="display:block;font:700 .7rem var(--sans);letter-spacing:.04em">HOST: TAP TO GIVE ›</small></span></span><b class="money" id="pot">$0</b></div>
+
+<div class="card" id="payCard"><div class="band b"><span>Payments</span></div><div class="body">
+<div class="seg" id="modeSeg" hidden><button type="button" data-m="send" aria-pressed="true">Send money</button><button type="button" data-m="bank" aria-pressed="false">From Bank</button></div>
+<p class="alert" id="bErr" role="alert" hidden></p>
+<div id="recipWrap"><span class="label" id="recipLbl">Pay to</span><div class="recips" id="recips"></div></div>
+<div><label class="label" for="amt">Amount</label>
+<input id="amt" class="field money cash" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" style="margin-top:.35rem"></div>
+<div class="quick" id="amtQuick"></div>
+<button class="btn prim lg" id="payBtn" type="button">Send</button>
+</div></div>
+
+<div class="card"><div class="band g"><span>Players</span></div><div class="body"><div class="plist" id="livePlayers"></div></div></div>
+<div class="card"><div class="band b"><span>Transaction history</span></div><div class="body"><div class="hist" id="hist" aria-live="polite"></div></div></div>
+<button class="btn danger lg" id="bkBtn" type="button">BANKRUPT</button>
+</section>
+
+<section id="tSpin" class="stack" role="tabpanel" aria-labelledby="tabSpin" hidden>
+<div class="card"><div class="band b"><span>Prize wheel</span><span class="chip" id="spinPot"></span></div><div class="body">
+<div class="wheelwrap"><svg id="wheelSvg" viewBox="-112 -122 224 234" role="img" aria-label="Prize wheel with eight sections"></svg></div>
+<div class="ok" id="spinResult" aria-live="polite"><p class="muted sm">Spin the wheel to win a prize.</p></div>
+<div class="tokrow"><div class="toks" id="toks" aria-label="Your spin tokens"></div><b class="money" id="tokN"></b></div>
+<div class="durrow"><label for="dur">Spin time <b id="durVal">5s</b></label><input type="range" id="dur" min="2" max="10" step="1" value="5"></div>
+<div style="display:grid;grid-template-columns:1fr auto;gap:.5rem"><button class="btn prim lg" id="spinBtn" type="button" style="margin-top:0">SPIN</button><button class="btn plain lg" id="spinSnd" type="button" style="width:auto;margin-top:0" aria-label="Toggle sound">🔊</button></div>
+<p class="sm muted">Each spin costs 1 token. Fines are paid into the Free Parking pot. JACKPOT collects the whole pot.</p>
+</div></div>
+<div class="card" id="giveCard" hidden><div class="band g"><span>Give tokens</span><span class="chip">HOST</span></div><div class="body">
+<p class="alert" id="tErr" role="alert" hidden></p>
+<div><span class="label">Give to</span><div class="recips" id="tkRecips"></div></div>
+<div><label class="label" for="tkAmt">Tokens</label><input id="tkAmt" class="field money cash" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="1" style="margin-top:.35rem"></div>
+<div class="quick" id="tkQuick"></div>
+<button class="btn tert lg" id="tkBtn" type="button">Give tokens</button></div></div>
+<div class="card"><div class="band g"><span>Prize details</span></div><div class="body"><div class="plist" id="prizes"></div></div></div>
+<div class="card"><div class="band b"><span>Spin history</span></div><div class="body"><div class="hist" id="spinHist"></div></div></div>
+</section>
+</div>
+
+<div class="modal" id="pkModal" role="dialog" aria-modal="true" aria-labelledby="pkT" hidden><div class="card" style="width:100%;max-width:26rem"><div class="band" style="background:var(--amber);color:#111"><span id="pkT">Give Free Parking</span></div><div class="body" id="pkBody"></div></div></div>
+<div class="modal" id="bkModal" role="dialog" aria-modal="true" aria-labelledby="bkT" hidden><div class="card" style="width:100%;max-width:26rem"><div class="band" style="background:var(--danger)"><span id="bkT">Declare bankruptcy</span></div><div class="body" id="bkBody"></div></div></div>
+</main>
+<div class="jp" id="jackpot" role="alert" aria-label="Free Parking jackpot" hidden><div class="jp-pop"><div class="jp-lbl">FREE PARKING JACKPOT!</div><div class="jp-s" aria-hidden="true">$</div><div class="jp-amt" id="jpAmt"></div></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="hcG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7b8"/><stop offset=".35" stop-color="#ffd43b"/><stop offset=".7" stop-color="#e09500"/><stop offset="1" stop-color="#ffe27a"/></linearGradient>
+<symbol id="hatCoin" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="url(#hcG)" stroke="#7a4a00" stroke-width="6"/><circle cx="100" cy="100" r="82" fill="none" stroke="#b8760a" stroke-width="2.5" stroke-dasharray="3 5"/><ellipse cx="100" cy="138" rx="60" ry="14" fill="#6b3f00"/><path d="M66 138L71 68Q100 56 129 68L134 138Z" fill="#6b3f00"/><rect x="68" y="108" width="64" height="15" fill="#ffd43b" stroke="#6b3f00" stroke-width="2"/><ellipse cx="100" cy="68" rx="29" ry="7.5" fill="#8a5300"/><path d="M80 78L82 128" stroke="#fff3b0" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="banSign" viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" fill="none" stroke="#4a0000" stroke-width="26"/><circle cx="100" cy="100" r="84" fill="none" stroke="#e11d2e" stroke-width="18"/><line x1="41" y1="41" x2="159" y2="159" stroke="#4a0000" stroke-width="26"/><line x1="41" y1="41" x2="159" y2="159" stroke="#e11d2e" stroke-width="18"/></symbol></defs></svg>
+<div class="jp nt-over" id="noTok" role="alert" aria-label="No token" hidden><div class="jp-pop"><div class="jp-lbl">NO TOKEN!</div><div class="hatwrap"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#hatCoin"/></svg><svg class="ban" viewBox="0 0 200 200" aria-hidden="true"><use href="#banSign"/></svg></div><div class="jp-sub">15-MINUTE TIMER STARTED</div></div></div>
+<div class="jp" id="goldTok" role="alert" aria-label="Golden token" hidden><div class="jp-pop"><div class="jp-lbl">GOLDEN TOKEN!</div><div class="hatwrap noban"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#hatCoin"/></svg></div><div class="jp-sub">THE TIMER IS UP!</div></div></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<footer>
+<a href="#">About</a><a href="#">Contact</a><a href="#">Privacy Policy</a><a href="#">Terms of Use</a>
+<p>MonoBoardBank is an independent fan-made companion app. It is not affiliated with, endorsed by, or sponsored by Hasbro. MONOPOLY is a trademark of Hasbro, used here only to describe compatibility. Virtual money only; no real payments.</p>
+<p>© 2026 www.monoboardbank.com</p>
+</footer>
+<script>
+const $=id=>document.getElementById(id);
+const TOKENS=[["top_hat","🎩","Top Hat"],["race_car","🏎️","Race Car"],["dog","🐕","Dog"],["ship","🚢","Ship"],["thimble","🧵","Thimble"],["boot","🥾","Boot"],["wheelbarrow","🛒","Wheelbarrow"],["iron","🧺","Iron"],["cat","🐈","Cat"]];
+const COLORS=[["red","#d92228","Deed Red"],["blue","#175eae","Boardwalk Blue"],["green","#006448","Pass Go Green"],["amber","#e08b00","Luxury Amber"],["magenta","#c2185b","St. Charles Magenta"],["navy","#263143","Railroad Navy"]];
+const QUICK=[1000,1500,2000,5000],CODE=/^[A-HJ-NP-Z2-9]{6}$/;
+const ERR={INVALID_INPUT:"Please check what you entered and try again.",GAME_NOT_FOUND:"That game could not be found.",GAME_NOT_ACTIVE:"You can’t join a game once it has started.",FORBIDDEN:"You are not allowed to do that (the table may be full).",SESSION_EXPIRED:"Your session has expired. Please join the game again.",AVATAR_TAKEN:"Someone just took that token. Please choose another.",NAME_TAKEN:"That name is already used in this game. Please choose another.",INTERNAL_ERROR:"Something went wrong. Please try again.",INSUFFICIENT_FUNDS:"Not enough cash for that payment.",BANKRUPT:"You are bankrupt and can’t do that.",NO_RECIPIENT:"Choose who to pay first.",NO_TOKENS:"You have no spin tokens left. Ask the host for more.",EMPTY_POT:"Free Parking is empty."};
+const fmt=n=>Number(n).toLocaleString("en-US");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const emoji=id=>(TOKENS.find(t=>t[0]===id)||[0,"🎩"])[1];
+const hex=id=>(COLORS.find(c=>c[0]===id)||COLORS[0])[1];
+async function api(path,body,quiet){
+  try{const r=await fetch("/api/v1"+path,{method:body?"POST":"GET",headers:body?{"content-type":"application/json"}:undefined,body:body?JSON.stringify(body):undefined,credentials:"same-origin",cache:"no-store"});
+  const d=await r.json().catch(()=>null);if(r.ok)return{ok:1,d};if(!quiet)sound("error");return{ok:0,e:(d&&d.error)||"INTERNAL_ERROR"}}catch{if(!quiet)sound("error");return{ok:0,e:"INTERNAL_ERROR"}}
+}
+function picker(tEl,cEl,st,done){
+  const draw=()=>{
+    const tk=st.taken||[];
+    tEl.innerHTML=TOKENS.map(t=>`<button type="button" class="tok" data-id="${t[0]}" aria-pressed="${st.token===t[0]}" ${tk.includes(t[0])?"disabled":""}><span>${t[1]}</span>${t[2]}<small>${tk.includes(t[0])?"Taken":"Free"}</small></button>`).join("");
+    cEl.innerHTML=COLORS.map(c=>`<button type="button" class="col" data-id="${c[0]}" style="--c:${c[1]}" aria-label="${c[2]}" aria-pressed="${st.color[0]===c[0]}">${st.color[0]===c[0]?"✓":""}</button>`).join("");
+    done&&done();
+  };
+  tEl.onclick=e=>{const b=e.target.closest(".tok:not(:disabled)");if(b){st.token=b.dataset.id;draw()}};
+  cEl.onclick=e=>{const b=e.target.closest(".col");if(b){st.color=COLORS.find(c=>c[0]===b.dataset.id);draw()}};
+  draw();return draw;
+}
+// ----- Create form
+const cs={token:null,color:COLORS[0],taken:[]};
+$("avail").textContent=TOKENS.length+" available";
+picker($("tokens"),$("colors"),cs,()=>{$("preview").textContent=cs.token?emoji(cs.token):"🎩";$("preview").style.setProperty("--c",cs.color[1]);$("colName").textContent=cs.color[2]});
+$("quick").innerHTML=QUICK.map(q=>`<button type="button" class="btn sm2 plain" data-v="${q}">${fmt(q)}</button>`).join("");
+const cashPaint=()=>document.querySelectorAll("#quick .btn").forEach(b=>{b.className="btn sm2 "+($("cash").value===b.dataset.v?"tert":"plain")});
+$("quick").onclick=e=>{const b=e.target.closest(".btn");if(b){$("cash").value=b.dataset.v;cashPaint()}};
+$("cash").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"");cashPaint()};cashPaint();
+$("createForm").onsubmit=async e=>{
+  e.preventDefault();const er=$("cErr");er.hidden=true;
+  const fail=m=>{sound("error");er.textContent=m;er.hidden=false};
+  const name=$("hostName").value.trim();
+  if(!name)return fail("Enter a name.");
+  if(!cs.token)return fail("Choose a token.");
+  const v=$("cash").value.trim(),n=/^\d{1,10}$/.test(v)?Number(v):NaN;
+  if(!Number.isSafeInteger(n)||n>1e9)return fail("Enter a whole number for starting cash (0 – 1,000,000,000).");
+  const btn=e.submitter;btn.disabled=true;btn.textContent="Please wait…";
+  const r=await api("/games",{hostName:name,avatar:cs.token,color:cs.color[0],startingBalance:n});
+  btn.disabled=false;btn.textContent="Create game";
+  if(!r.ok)return fail(ERR[r.e]||ERR.INTERNAL_ERROR);
+  location.hash="#/game/"+r.d.gameId;
+};
+// ----- Join with code
+$("joinCode").oninput=()=>{$("jHint").textContent="6 letters/numbers from the host’s screen";$("jHint").className="sm muted"};
+$("joinForm").onsubmit=async e=>{
+  e.preventDefault();
+  const c=$("joinCode").value.replace(/[\s-]/g,"").toUpperCase();
+  const hint=m=>{sound("error");$("jHint").textContent=m;$("jHint").className="sm err"};
+  if(!CODE.test(c))return hint("Enter the 6-character code from the host’s screen.");
+  const r=await api("/games/"+c);
+  if(!r.ok)return hint(ERR[r.e]||ERR.INTERNAL_ERROR);
+  if(r.d.you){location.hash="#/game/"+c;return}
+  if(r.d.status!=="lobby")return hint(ERR.GAME_NOT_ACTIVE);
+  sessionStorage.setItem("bgb_join_code",c);location.hash="#/join";
+};
+// ----- Name + token step
+const js={token:null,color:COLORS[0],taken:[]};
+const jdraw=picker($("jtokens"),$("jcolors"),js,()=>{$("jPreview").textContent=js.token?emoji(js.token):"🎩";$("jPreview").style.setProperty("--c",js.color[1])});
+async function joinView(){
+  const code=sessionStorage.getItem("bgb_join_code");
+  if(!code){location.hash="#/";return}
+  $("jCode").textContent=code;$("nErr").hidden=true;
+  const r=await api("/games/"+code);
+  if(!r.ok){location.hash="#/";return}
+  js.taken=r.d.players.map(p=>p.avatar);if(js.taken.includes(js.token))js.token=null;
+  $("seats").textContent=r.d.players.length+" / 8 players";jdraw();
+}
+$("nameForm").onsubmit=async e=>{
+  e.preventDefault();const er=$("nErr");er.hidden=true;
+  const fail=m=>{sound("error");er.textContent=m;er.hidden=false};
+  const name=$("pName").value.trim(),code=sessionStorage.getItem("bgb_join_code");
+  if(!name)return fail("Enter a name.");
+  if(!js.token)return fail("Choose a token.");
+  const r=await api(`/games/${code}/join`,{name,avatar:js.token,color:js.color[0]});
+  if(!r.ok){if(r.e==="AVATAR_TAKEN")joinView();return fail(ERR[r.e]||ERR.INTERNAL_ERROR)}
+  sessionStorage.removeItem("bgb_join_code");location.hash="#/game/"+code;
+};
+// ===== Sounds (synthesised with Web Audio, no files needed)
+const SND={vol:.7,mute:false,ctx:null};
+try{const s=JSON.parse(localStorage.getItem("mbb_snd")||"{}");if(typeof s.vol==="number")SND.vol=Math.min(1,Math.max(0,s.vol));SND.mute=!!s.mute}catch{}
+const saveSnd=()=>{try{localStorage.setItem("mbb_snd",JSON.stringify({vol:SND.vol,mute:SND.mute}))}catch{}};
+function actx(){if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(C)SND.ctx=new C()}if(SND.ctx&&SND.ctx.state==="suspended")SND.ctx.resume();return SND.ctx}
+addEventListener("pointerdown",()=>actx());
+function tone(f,t0,d,type="sine",g=.3,f2){const c=SND.ctx,t=c.currentTime+t0,o=c.createOscillator(),a=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g*SND.vol,t+.01);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a);a.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function noise(t0,d,g=.2){const c=SND.ctx,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),v=c.createGain();s.buffer=b;v.gain.value=g*SND.vol;s.connect(v);v.connect(c.destination);s.start(c.currentTime+t0)}
+const SOUNDS={
+  in:()=>{noise(0,.06,.3);tone(1318,.04,.55,"triangle",.4);tone(1760,.14,.8,"triangle",.4);tone(2637,.14,.5,"sine",.15)},  // cha-ching
+  out:()=>{tone(740,0,.1,"square",.12);tone(440,.09,.28,"square",.12,300)},
+  bankrupt:()=>{[392,330,262,196].forEach((f,i)=>tone(f,i*.3,.55,"sawtooth",.25));tone(110,1.25,1.1,"sawtooth",.3,70)},
+  error:()=>{tone(170,0,.18,"square",.25);tone(130,.22,.3,"square",.25)},
+  tick:()=>tone(1300,0,.03,"square",.07),
+  jackpot:()=>{noise(0,.12,.3);[523,659,784,1047,1319,1568,2093].forEach((f,i)=>{tone(f,i*.09,.6,"triangle",.35);tone(f*2,i*.09+.02,.4,"sine",.12)});[0,.22,.44,.66].forEach(t=>tone(2637,.75+t,.3,"sine",.15))},
+  noToken:()=>{tone(260,0,.3,"sawtooth",.25,130);tone(196,.28,.45,"sawtooth",.25,90);noise(.85,.12,.35);tone(95,.85,.35,"sine",.5,45)},
+  golden:()=>{[659,784,988,1319,1568].forEach((f,i)=>tone(f,i*.1,.7,"triangle",.3));[0,.2,.4].forEach(t=>tone(2093,.55+t,.3,"sine",.12))},
+  win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.45,"triangle",.3)),
+};
+function sound(n){if(SND.mute||SND.vol===0)return;try{if(actx())SOUNDS[n]()}catch{}}
+function syncSnd(){const i=SND.mute?"🔇":"🔊";["muteBtn","spinSnd"].forEach(id=>{$(id).textContent=i;$(id).setAttribute("aria-pressed",SND.mute)});$("vol").value=Math.round(SND.vol*100)}
+$("muteBtn").onclick=$("spinSnd").onclick=()=>{SND.mute=!SND.mute;saveSnd();syncSnd();if(!SND.mute)sound("in")};
+$("vol").oninput=e=>{SND.vol=e.target.value/100;SND.mute=false;saveSnd();syncSnd()};
+$("vol").onchange=()=>sound("in");
+syncSnd();
+
+// ===== Toasts + number animation
+function toast(msg,kind=""){const t=document.createElement("div");t.className="toast "+kind;t.textContent=msg;$("toasts").appendChild(t);setTimeout(()=>t.remove(),4500);if(kind==="in"&&navigator.vibrate)try{navigator.vibrate(120)}catch{}}
+const REDUCED=matchMedia("(prefers-reduced-motion:reduce)").matches,TW=new WeakMap(),money=n=>"$"+fmt(n);
+// ===== Fun effects
+function kick(){const p=$("ptr");if(!p)return;p.style.animation="none";void p.getBoundingClientRect();p.style.animation="ptrKick .14s ease-out"}
+function rpop(){const r=$("spinResult");r.classList.remove("rpop");void r.offsetWidth;r.classList.add("rpop")}
+let jpTimer;
+function jackpot(amt){const el=$("jackpot");clearTimeout(jpTimer);$("jpAmt").textContent="+"+money(amt);el.classList.remove("out");el.hidden=false;
+  const pp=el.querySelector(".jp-pop");pp.style.animation="none";void pp.offsetWidth;pp.style.animation="";
+  sound("jackpot");if(navigator.vibrate)try{navigator.vibrate([80,40,80,40,160])}catch{}
+  jpTimer=setTimeout(hideJackpot,3400)}
+function hideJackpot(){const el=$("jackpot");if(el.hidden)return;clearTimeout(jpTimer);el.classList.add("out");setTimeout(()=>{el.hidden=true;el.classList.remove("out")},400)}
+$("jackpot").onclick=hideJackpot;
+function deltaPop(el,d){if(!d||!el.parentElement)return;const s=document.createElement("span");s.className="dpop "+(d>0?"up":"down");s.textContent=(d>0?"+":"−")+money(Math.abs(d));el.parentElement.appendChild(s);setTimeout(()=>s.remove(),1300)}
+function bump(el){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}
+
+const EASE=k=>1-Math.pow(1-k,3);
+function tween(el,from,to,ms,key){const id={};TW.set(el,id);const t0=performance.now();if(key)S.anim[key]={from,to,t0,ms};
+  (function step(now){if(TW.get(el)!==id)return;const k=Math.min(1,(now-t0)/ms);el.textContent=(el._fmt||money)(Math.round(from+(to-from)*EASE(k)));if(k<1)requestAnimationFrame(step)})(t0)}
+// Counts from the number currently on screen up/down to the new balance (e.g. $100 ... $250 ... $500).
+function setBal(el,key,val){const prev=S.bal[key];S.bal[key]=val;const now=performance.now(),a=S.anim[key],live=a&&now<a.t0+a.ms,
+  cur=live?a.from+(a.to-a.from)*EASE((now-a.t0)/a.ms):prev;
+  if(prev===undefined){el.textContent=(el._fmt||money)(val);return}
+  if(prev===val){if(live)tween(el,cur,val,a.t0+a.ms-now);else el.textContent=(el._fmt||money)(val);return}   // list was redrawn mid-count: keep counting
+  if(!REDUCED){el.classList.remove("up","down");void el.offsetWidth;el.classList.add(val>cur?"up":"down")}
+  if(key==="me"){deltaPop(el,val-prev);if(val>prev){const w=$("wallet");w.classList.remove("gain");void w.offsetWidth;w.classList.add("gain")}}else if(key==="pot")bump($("potCard"));
+  tween(el,cur,val,Math.min(2400,1000+Math.abs(val-cur)*1.2),key)}
+
+// ===== Game state
+const S={};
+function reset(code){Object.assign(S,{code,tab:"bank",mode:"send",to:null,lastTx:null,lastSpin:null,spinning:false,rot:S.rot||0,bal:{},anim:{},sig:"",tk:null,tkTo:null,pkTo:null,pkPot:null,hMax:null,sMax:null,nt:null,ntId:null,ntDone:true,off:0,g:null,bk:null,finishedSeen:false});$("amt").value=""}
+const nameOf=(g,id)=>id==="bank"?"the Bank":id==="parking"?"Free Parking":(g.players.find(p=>p.id===id)||{name:"?"}).name;
+const PRIZES=[
+  {label:"-100$",desc:"Pay $100 into the Free Parking pot."},
+  {label:"Deal Mobile",desc:"Swap your token - properties & rent are free!"},
+  {label:"-200$",desc:"Pay $200 into the Free Parking pot."},
+  {label:"FREE HOUSE",desc:"On ANY property you own!"},
+  {label:"-150$",desc:"Pay $150 into the Free Parking pot."},
+  {label:"BUY ANY 1",desc:"Unowned property!"},
+  {label:"-50$",desc:"Pay $50 into the Free Parking pot."},
+  {label:"JACKPOT",desc:"Collect it all!"},
+  {label:"No token!",desc:"Starts a 15-minute countdown for everyone. When it ends, the golden token appears!",gold:true},
+];
+const WCOL=i=>PRIZES[i].gold?"#f5b800":i%2?"#006448":"#d92228";
+// ===== No token! (gold section): spinner gets a slam animation, everyone gets a 15 min gold countdown, then a golden token popup
+const NT_IDX=PRIZES.length-1,SEG=360/PRIZES.length;
+function popOver(el,ms){clearTimeout(el._t);el.classList.remove("out");el.hidden=false;const pp=el.querySelector(".jp-pop");pp.style.animation="none";void pp.offsetWidth;pp.style.animation="";el._t=setTimeout(()=>closeOver(el),ms)}
+function closeOver(el){if(el.hidden)return;clearTimeout(el._t);el.classList.add("out");setTimeout(()=>{el.hidden=true;el.classList.remove("out")},400)}
+function noTokenHit(){popOver($("noTok"),4400);sound("noToken");if(navigator.vibrate)try{navigator.vibrate([200,60,120])}catch{}}
+function goldenToken(){popOver($("goldTok"),4400);sound("golden");if(navigator.vibrate)try{navigator.vibrate([60,40,60,40,160])}catch{}}
+$("noTok").onclick=()=>closeOver($("noTok"));$("goldTok").onclick=()=>closeOver($("goldTok"));
+function syncNt(g){const nt=g.noToken;S.off=g.now-Date.now();S.nt=nt||null;
+  if(nt&&nt.id!==S.ntId){S.ntId=nt.id;S.ntDone=nt.end-g.now<=0}   // already over when first seen: no popup
+  clockTick()}
+function clockTick(){const el=$("nt"),nt=S.nt;
+  if(!nt||!S.g||S.g.status!=="active"){el.hidden=true;return}
+  const rem=nt.end-(Date.now()+(S.off||0));
+  if(rem<=0){el.hidden=true;if(!S.ntDone){S.ntDone=true;goldenToken()}return}
+  const sec=Math.ceil(rem/1000);el.hidden=false;
+  $("ntClock").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+  $("ntWho").textContent="spun by "+nameOf(S.g,nt.by);el.classList.toggle("hot",sec<=10)}
+setInterval(clockTick,250);
+
+
+function describe(g,t){const a=nameOf(g,t.from),b=nameOf(g,t.to);
+  return {pay:`${a} paid ${b}`,bank_in:`${b} received money from the Bank`,bank_out:`${a} paid the Bank`,parking_in:`${a} paid Free Parking`,parking_award:`${b} was given the Free Parking pot`,tokens:`${a} gave ${t.amount} spin token${t.amount>1?"s":""} to ${b}`,fine:`${a} spun ${t.note}: fine to Free Parking`,jackpot:`${b} won the JACKPOT from Free Parking`,bankrupt:`${a} went BANKRUPT. All cash to ${b}`}[t.type]||t.type}
+const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+
+// ----- one-shot events (sounds / notifications) from new ledger entries
+function events(g){
+  const first=S.lastTx===null;let inc=null,out=false,bk=false,jp=null;
+  for(const t of g.tx){if(t.id<=(S.lastTx??0))continue;
+    if(first)continue;
+    if(t.type==="bankrupt"){if(t.from===g.you)bk=true;else if(t.to===g.you){inc=t;}else toast(`${nameOf(g,t.from)} went bankrupt`,"info")}
+    else if(t.to===g.you)inc=t;
+    else if(t.from===g.you)out=true;
+    if(t.to===g.you&&(t.type==="jackpot"||t.type==="parking_award"))jp=t;
+    if(t.to===g.you&&t.type!=="bankrupt")toast(`You received ${t.type==="tokens"?t.amount+" spin token"+(t.amount>1?"s":""):money(t.amount)} ${t.type==="bank_in"?"from the Bank":t.type==="jackpot"?"(JACKPOT!)":"from "+nameOf(g,t.from)}`,"in");
+    if(t.type==="bankrupt"&&t.to===g.you)toast(`${nameOf(g,t.from)} went bankrupt and gave you ${money(t.amount)}`,"in");
+  }
+  if(bk){sound("bankrupt");toast("You are bankrupt","bad")}else if(jp)jackpot(jp.amount);else if(inc)sound("in");else if(out)sound("out");
+  const mx=g.tx.length?g.tx[g.tx.length-1].id:0;S.lastTx=Math.max(S.lastTx??0,mx);
+  for(const s of g.spins){if(S.lastSpin!==null&&s.id>S.lastSpin&&s.playerId!==g.you)toast(`${nameOf(g,s.playerId)} spun: ${s.label}`,"info")}
+  const ms=g.spins.length?g.spins[g.spins.length-1].id:0;S.lastSpin=Math.max(S.lastSpin??0,ms);
+}
+
+function avHTML(p,cls=""){return `<div class="av ${cls} ${p.bankrupt?"bk":""}" style="--c:${hex(p.color)}">${emoji(p.avatar)}</div>`}
+function renderLive(g){
+  const me=g.players.find(p=>p.id===g.you),done=g.status==="finished";
+  syncNt(g);$("liveCode").textContent=g.gameId;$("liveStatus").textContent=done?"FINISHED":"LIVE";
+  $("myAv").className="av big"+(me.bankrupt?" bk":"");$("myAv").style.setProperty("--c",hex(me.color));$("myAv").textContent=emoji(me.avatar);
+  $("myName").textContent=me.name;setBal($("myBal"),"me",me.balance);
+  $("myBk").hidden=!me.bankrupt;$("myBal").style.color=me.bankrupt?"#9ca3af":"";
+  setBal($("pot"),"pot",g.parking);$("spinPot").textContent="POT "+money(g.parking);
+  const w=g.players.find(p=>p.id===g.winner);$("winBanner").hidden=!done;if(done&&w)$("winBanner").textContent=`🏆 ${w.name} wins!`;
+  if(done&&!S.finishedSeen){S.finishedSeen=true;if(g.winner===g.you)sound("win")}
+  // players
+  const sig=JSON.stringify(g.players.map(p=>[p.id,p.balance,p.bankrupt,p.tokens]));
+  if(sig!==S.sig){S.sig=sig;
+    const order=[...g.players].sort((a,b)=>(a.bankrupt-b.bankrupt)||(b.balance-a.balance)),alive=order.filter(p=>!p.bankrupt),
+      king=alive.length&&(alive.length===1||alive[0].balance>alive[1].balance)?alive[0].id:null;   // no crown while tied
+    const oldTop=new Map([...$("livePlayers").children].map(r=>[r.dataset.id,r.getBoundingClientRect().top]));
+    $("livePlayers").innerHTML=order.map(p=>`<div class="prow ${p.bankrupt?"bk":""}${p.id===king?" lead":""}" data-id="${p.id}">${avHTML(p)}<div class="pn"><b>${esc(p.name)}</b><div class="pmeta">${p.id===g.you?'<span class="pchip">You</span>':""}${p.bankrupt?"":`<span class="pchip tkc" title="Spin tokens"><span class="ptok mini">P</span>×${p.tokens}</span>`}</div></div>${p.id===king?'<span class="crown" role="img" aria-label="Richest player">👑</span>':""}${p.bankrupt?'<span class="pchip bkc">Bankrupt</span>':`<span class="money" data-pid="${p.id}"></span>`}</div>`).join("");
+    $("livePlayers").querySelectorAll("[data-pid]").forEach(el=>setBal(el,el.dataset.pid,g.players.find(p=>p.id===el.dataset.pid).balance));
+    [...$("livePlayers").children].forEach(r=>{const o=oldTop.get(r.dataset.id);if(o===undefined)return;const d=o-r.getBoundingClientRect().top;if(Math.abs(d)>2&&r.animate)r.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:520,easing:"cubic-bezier(.2,1.3,.3,1)"})});
+    applyMode();drawTkRecips(g);
+  }
+  // payments availability
+  const out=me.bankrupt||done,isHost=g.you===g.hostId;$("payCard").hidden=done||(me.bankrupt&&!isHost);$("bkBtn").hidden=out;
+  $("spinBtn").disabled=out||S.spinning||me.tokens<1;$("spinBtn").textContent=me.tokens<1?"NO TOKENS":"SPIN · 1 TOKEN";
+  if(S.tk!==me.tokens){S.tk=me.tokens;$("toks").innerHTML=me.tokens?Array(Math.min(me.tokens,8)).fill('<span class="ptok" aria-hidden="true">P</span>').join(""):'<span class="sm muted">None left</span>'}
+  setBal($("tokN"),"tok",me.tokens);
+  $("giveCard").hidden=!(g.you===g.hostId)||done;
+  const hp=g.you===g.hostId&&!done;$("potCard").classList.toggle("tap",hp);$("potHint").hidden=!hp;
+  if(hp){$("potCard").setAttribute("role","button");$("potCard").tabIndex=0;$("potCard").setAttribute("aria-label","Free Parking pot, tap to give it to a player")}else{$("potCard").removeAttribute("role");$("potCard").removeAttribute("tabindex");$("potCard").removeAttribute("aria-label")}
+  if(!$("pkModal").hidden){if(!hp||g.parking<=0)$("pkModal").hidden=true;else if(S.pkPot!==g.parking)pkRender()}
+  // history
+  $("hist").innerHTML=g.tx.length?[...g.tx].reverse().map(t=>{const mine=t.to===g.you?"in":t.from===g.you?"out":"";
+    return `<div class="hrow${S.hMax!=null&&t.id>S.hMax?" fresh":""}"><div>${esc(describe(g,t))}<small>${hhmm(t.t)}</small></div><span class="amt ${mine}">${mine==="in"?"+":mine==="out"?"−":""}${t.type==="tokens"?t.amount+" 🎟":money(t.amount)}</span></div>`}).join(""):'<p class="sm muted">No payments yet.</p>';
+  // spin history
+  $("spinHist").innerHTML=g.spins.length?[...g.spins].reverse().map(s=>`<div class="hrow${S.sMax!=null&&s.id>S.sMax?" fresh":""}"><div><b>${esc(s.label)}</b> · ${esc(nameOf(g,s.playerId))}<small>${hhmm(s.t)}</small></div><span class="amt ${s.delta>0?"in":s.delta<0?"out":""}">${s.delta?(s.delta>0?"+":"−")+money(Math.abs(s.delta)):"Prize"}</span></div>`).join(""):'<p class="sm muted">No spins yet.</p>';
+  S.hMax=g.tx.length?g.tx[g.tx.length-1].id:0;S.sMax=g.spins.length?g.spins[g.spins.length-1].id:0;
+}
+function drawRecips(g){
+  const bank=S.mode==="bank";   // host-only mode: the Bank pays a player
+  const opts=g.players.filter(p=>!p.bankrupt&&(bank||p.id!==g.you)).map(p=>({id:p.id,html:`${avHTML(p)}<span>${esc(p.name)}${bank&&p.id===g.you?" (you)":""}</span>`}));
+  if(!bank)opts.push({id:"bank",html:'<span class="av" style="--c:#175eae">🏦</span><span>Bank</span>'},{id:"parking",html:'<span class="av" style="--c:#e08b00">🅿️</span><span>Free Parking</span>'});
+  if(!opts.some(o=>o.id===S.to))S.to=null;
+  $("recips").innerHTML=opts.map(o=>`<button type="button" class="rc" data-id="${o.id}" aria-pressed="${S.to===o.id}">${o.html}</button>`).join("");
+}
+// Only the host sees the "From Bank" mode; everyone else can only send their own money.
+function applyMode(){
+  const g=S.g,host=g.you===g.hostId,me=g.players.find(p=>p.id===g.you);
+  if(!host)S.mode="send";else if(me.bankrupt)S.mode="bank";
+  $("modeSeg").hidden=!host;
+  document.querySelectorAll("#modeSeg button").forEach(x=>{x.setAttribute("aria-pressed",x.dataset.m===S.mode);if(x.dataset.m==="send")x.hidden=me.bankrupt});
+  $("recipLbl").textContent=S.mode==="bank"?"Send from the Bank to":"Pay to";
+  $("payBtn").textContent=S.mode==="bank"?"Send from Bank":"Send";$("payBtn").className="btn lg "+(S.mode==="bank"?"tert":"prim");
+  drawRecips(g);
+}
+$("recips").onclick=e=>{const b=e.target.closest(".rc");if(!b)return;S.to=b.dataset.id;document.querySelectorAll(".rc").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+$("modeSeg").onclick=e=>{const b=e.target.closest("button");if(!b||!S.g)return;S.mode=b.dataset.m;S.to=null;applyMode()};
+$("amtQuick").innerHTML=[10,50,100,200,500].map(v=>`<button type="button" class="btn sm2 plain" data-v="${v}">${v}</button>`).join("");
+$("amtQuick").style.gridTemplateColumns="repeat(5,1fr)";
+$("amtQuick").onclick=e=>{const b=e.target.closest(".btn");if(b)$("amt").value=b.dataset.v};
+$("amt").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,10)};
+function actErr(code,id="bErr"){const m=ERR[code]||ERR.INTERNAL_ERROR,el=$(id);el.textContent=m;el.hidden=false;setTimeout(()=>el.hidden=true,5000)}
+$("payBtn").onclick=async()=>{
+  $("bErr").hidden=true;const amt=Number($("amt").value);
+  const bad=m=>{sound("error");actErr(m)};
+  if(!Number.isSafeInteger(amt)||amt<=0)return bad("INVALID_INPUT");
+  if(!S.to)return bad("NO_RECIPIENT");
+  $("payBtn").disabled=true;
+  const r=S.mode==="bank"?await api(`/games/${S.code}/bank-send`,{to:S.to,amount:amt}):await api(`/games/${S.code}/pay`,{to:S.to,amount:amt});
+  $("payBtn").disabled=false;
+  if(!r.ok)return actErr(r.e);
+  $("amt").value="";await tick();
+};
+// ----- Bankruptcy flow: pick receiver -> confirm
+function bkRender(){
+  const g=S.g,me=g.players.find(p=>p.id===g.you),body=$("bkBody");
+  if(S.bk.step===1){
+    const others=g.players.filter(p=>p.id!==g.you&&!p.bankrupt);
+    body.innerHTML=`<p><b>Who gets your remaining ${money(me.balance)}?</b></p><div class="recips" style="grid-template-columns:1fr">${others.map(p=>`<button type="button" class="rc" data-id="${p.id}">${avHTML(p)}<span>${esc(p.name)}</span></button>`).join("")}</div><button class="btn plain lg" type="button" id="bkCancel">Cancel</button>`;
+    body.querySelector(".recips").onclick=e=>{const b=e.target.closest(".rc");if(b){S.bk={step:2,to:b.dataset.id};bkRender()}};
+  }else{
+    const to=g.players.find(p=>p.id===S.bk.to);
+    body.innerHTML=`<p class="alert">Transfer all ${money(me.balance)} to <b>${esc(to.name)}</b> and leave the game? Your balance becomes $0 and your account shows BANKRUPT. This can’t be undone.</p><button class="btn danger lg" type="button" id="bkOk">Yes, I’m bankrupt</button><button class="btn plain lg" type="button" id="bkBack" style="margin-top:.5rem">Back</button>`;
+    $("bkBack").onclick=()=>{S.bk={step:1};bkRender()};
+    $("bkOk").onclick=async()=>{$("bkOk").disabled=true;const r=await api(`/games/${S.code}/bankrupt`,{to:S.bk.to});$("bkModal").hidden=true;if(!r.ok)return actErr(r.e);await tick()};
+  }
+  const c=$("bkCancel");if(c)c.onclick=()=>$("bkModal").hidden=true;
+}
+$("bkBtn").onclick=()=>{S.bk={step:1};bkRender();$("bkModal").hidden=false};
+$("bkModal").onclick=e=>{if(e.target===$("bkModal"))$("bkModal").hidden=true};
+
+// ----- Host: give spin tokens (works like sending money)
+$("tokN")._fmt=n=>"×"+n;
+function drawTkRecips(g){const opts=g.players.filter(p=>!p.bankrupt);if(!opts.some(p=>p.id===S.tkTo))S.tkTo=null;
+  $("tkRecips").innerHTML=opts.map(p=>`<button type="button" class="rc" data-id="${p.id}" aria-pressed="${S.tkTo===p.id}">${avHTML(p)}<span>${esc(p.name)}${p.id===g.you?" (you)":""}</span></button>`).join("")}
+$("tkRecips").onclick=e=>{const b=e.target.closest(".rc");if(!b)return;S.tkTo=b.dataset.id;document.querySelectorAll("#tkRecips .rc").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+$("tkQuick").innerHTML=[1,2,3,5].map(v=>`<button type="button" class="btn sm2 plain" data-v="${v}">${v}</button>`).join("");
+$("tkQuick").onclick=e=>{const b=e.target.closest(".btn");if(b)$("tkAmt").value=b.dataset.v};
+$("tkAmt").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,3)};
+$("tkBtn").onclick=async()=>{
+  $("tErr").hidden=true;const n=Number($("tkAmt").value),bad=m=>{sound("error");actErr(m,"tErr")};
+  if(!S.tkTo)return bad("NO_RECIPIENT");if(!Number.isSafeInteger(n)||n<1||n>100)return bad("INVALID_INPUT");
+  $("tkBtn").disabled=true;const r=await api(`/games/${S.code}/tokens`,{to:S.tkTo,amount:n});$("tkBtn").disabled=false;
+  if(!r.ok)return actErr(r.e,"tErr");
+  $("tkAmt").value="";await tick();
+};
+
+// ----- Host: give the Free Parking pot to a player
+function pkRender(){
+  const g=S.g,pot=g.parking,opts=g.players.filter(p=>!p.bankrupt);S.pkPot=pot;
+  if(!opts.some(p=>p.id===S.pkTo))S.pkTo=null;
+  $("pkBody").innerHTML=`<p><b>Give the whole pot (${money(pot)}) to…</b></p>
+  <div class="recips" style="grid-template-columns:1fr" id="pkList">${opts.map(p=>`<button type="button" class="rc" data-id="${p.id}" aria-pressed="${S.pkTo===p.id}">${avHTML(p)}<span>${esc(p.name)}${p.id===g.you?" (you)":""}</span></button>`).join("")}</div>
+  <p class="alert" id="pkErr" role="alert" hidden></p>
+  <button class="btn tert lg" type="button" id="pkOk" ${S.pkTo?"":"disabled"}>${S.pkTo?`Give ${money(pot)} to ${esc(g.players.find(p=>p.id===S.pkTo).name)}`:"Choose a player"}</button>
+  <button class="btn plain lg" type="button" id="pkCancel" style="margin-top:.5rem">Cancel</button>`;
+  $("pkList").onclick=e=>{const b=e.target.closest(".rc");if(b){S.pkTo=b.dataset.id;pkRender()}};
+  $("pkCancel").onclick=()=>$("pkModal").hidden=true;
+  $("pkOk").onclick=async()=>{$("pkOk").disabled=true;const to=S.pkTo,nm=g.players.find(p=>p.id===to).name,r=await api(`/games/${S.code}/parking`,{to});
+    if(!r.ok){$("pkOk").disabled=false;const el=$("pkErr");el.textContent=ERR[r.e]||ERR.INTERNAL_ERROR;el.hidden=false;return}
+    $("pkModal").hidden=true;toast(`Free Parking sent to ${nm}`,"info");await tick()};
+}
+function openPk(){const g=S.g;if(!g||g.you!==g.hostId||g.status!=="active")return;if(g.parking<=0)return toast("Free Parking is empty","info");S.pkTo=null;pkRender();$("pkModal").hidden=false}
+$("potCard").onclick=openPk;
+$("potCard").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openPk()}};
+$("pkModal").onclick=e=>{if(e.target===$("pkModal"))$("pkModal").hidden=true};
+
+// ----- Tabs
+function setTab(t){S.tab=t;$("tBank").hidden=t!=="bank";$("tSpin").hidden=t!=="spin";["bank","spin"].forEach(k=>$("tab"+(k==="bank"?"Bank":"Spin")).setAttribute("aria-selected",k===t))}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)};
+
+// ----- Prize wheel
+(function(){
+  const pt=(a,r)=>[(r*Math.sin(a*Math.PI/180)).toFixed(2),(-r*Math.cos(a*Math.PI/180)).toFixed(2)];
+  let h='<defs><linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffd43b"/><stop offset=".7" stop-color="#d98e00"/><stop offset="1" stop-color="#ffe27a"/></linearGradient><radialGradient id="gloss" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient></defs><circle r="107" fill="url(#goldG)" stroke="var(--ink)" stroke-width="2.5"/><circle r="99.5" fill="var(--ink)"/>';
+  for(let i=0;i<16;i++){const [bx,by]=pt(i*22.5+11.25,103.2);h+=`<circle class="bulb b${i%2}" cx="${bx}" cy="${by}" r="2.2"/>`}
+  h+='<g id="wheel">';
+  PRIZES.forEach((p,i)=>{const [x1,y1]=pt(i*SEG,96),[x2,y2]=pt((i+1)*SEG,96),c=i*SEG+SEG/2,l=p.label.split(" ");
+    h+=`<path d="M0 0L${x1} ${y1}A96 96 0 0 1 ${x2} ${y2}Z" fill="${p.gold?"url(#goldG)":WCOL(i)}" stroke="#fff" stroke-width="1.5"/>`;
+    h+=`<text transform="rotate(${c}) translate(0,-70)" text-anchor="middle" fill="${p.gold?"#2b1700":"#fff"}" font-family="Outfit,sans-serif" font-weight="800" font-size="${l.length>1?10:p.label.length>6?8.8:13}">`+(l.length>1?l.map((w,k)=>`<tspan x="0" dy="${k?1.1:-.1}em">${w}</tspan>`).join(""):`<tspan dy=".35em">${p.label}</tspan>`)+`</text>`});
+  h+='</g><circle r="96" fill="url(#gloss)" pointer-events="none"/><rect x="-14" y="-14" width="28" height="28" rx="5" fill="var(--ink)"/><rect x="-11.5" y="-11.5" width="23" height="23" rx="3.5" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text y="6" text-anchor="middle" fill="#fff" font-family="Outfit,sans-serif" font-weight="800" font-size="17">P</text><polygon id="ptr" points="-10,-114 10,-114 0,-90" fill="var(--amber)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>';
+  $("wheelSvg").innerHTML=h;
+  $("prizes").innerHTML=PRIZES.map((p,i)=>`<div class="prize" data-i="${i}"><i class="dot" style="background:${WCOL(i)}"></i><b>${esc(p.label)}</b><span>${esc(p.desc)}</span></div>`).join("");
+})();
+$("dur").oninput=e=>$("durVal").textContent=e.target.value+"s";
+function animateTo(idx,sec){return new Promise(res=>{$("wheelSvg").classList.add("spinning");
+  const from=S.rot,c=idx*SEG+SEG/2,jit=(Math.random()-.5)*SEG*.62,turns=3+Math.round(sec),base=from-(((from%360)+360)%360);
+  const target=base+360*turns+(360-c)+jit,ms=REDUCED?500:sec*1000,w=$("wheel");let last=-1;const t0=performance.now();
+  (function step(now){const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,4),rot=from+(target-from)*e;
+    w.setAttribute("transform",`rotate(${rot.toFixed(2)})`);
+    const seg=Math.floor(((((-rot)%360)+360)%360)/SEG);if(seg!==last){if(last!==-1){sound("tick");kick()}last=seg}
+    if(k<1)requestAnimationFrame(step);else{S.rot=target;$("wheelSvg").classList.remove("spinning");res()}})(t0)})}
+function showPrize(i,delta){document.querySelectorAll(".prize").forEach(x=>x.classList.toggle("hit",Number(x.dataset.i)===i));
+  const p=PRIZES[i];rpop();$("spinResult").innerHTML=`<b class="display" style="font-size:1.5rem">${esc(p.label)}</b><p class="sm">${esc(p.desc)}</p>${delta?`<p class="money" style="color:${delta>0?"var(--tertiary)":"var(--primary)"}">${delta>0?"+":"−"}${money(Math.abs(delta))}</p>`:""}`}
+$("spinBtn").onclick=async()=>{
+  if(S.spinning)return;S.spinning=true;$("spinBtn").disabled=true;
+  const r=await api(`/games/${S.code}/spin`,{});
+  if(!r.ok){S.spinning=false;$("spinBtn").disabled=false;toast(ERR[r.e]||ERR.INTERNAL_ERROR,"bad");return}
+  const sp=r.d.spin;await animateTo(sp.index,Number($("dur").value));
+  showPrize(sp.index,sp.delta);if(sp.index===NT_IDX)noTokenHit();else if(sp.label==="JACKPOT"&&!sp.delta)sound("win");
+  S.spinning=false;await tick();
+};
+
+// ----- Lobby + live game (polls every 2s)
+let poll;
+async function tick(){
+  if(S.spinning)return;                        // don't spoil the wheel animation
+  const r=await api("/games/"+S.code,null,true);
+  if(!r.ok){$("gErr").textContent=ERR[r.e]||ERR.INTERNAL_ERROR;$("gErr").hidden=false;return}
+  const g=r.d;if(!g.you){location.hash="#/";return}
+  S.g=g;$("gErr").hidden=true;
+  const lobby=g.status==="lobby";$("lobby").hidden=!lobby;$("live").hidden=lobby;
+  if(lobby){
+    $("gCode").textContent=g.gameId;$("gStatus").textContent="LOBBY";
+    $("plist").innerHTML=g.players.map(p=>`<div class="prow"><div class="av" style="--c:${hex(p.color)}">${emoji(p.avatar)}</div><b>${esc(p.name)}</b>${p.id===g.hostId?'<span class="pchip">Host</span>':""}${p.id===g.you?'<span class="pchip">You</span>':""}<span class="money">${money(p.balance)}</span></div>`).join("");
+    const host=g.you===g.hostId;
+    $("startBtn").hidden=!host;$("startBtn").disabled=g.players.length<2;
+    $("gMsg").textContent=g.players.length<2?"At least 2 players are needed to start.":host?"Everyone here? Start the game.":"Waiting for players to join or for the host to start the game…";
+    return;
+  }
+  events(g);renderLive(g);
+  if(!$("bkModal").hidden&&S.bk&&g.players.find(p=>p.id===g.you).bankrupt)$("bkModal").hidden=true;
+}
+async function game(code){
+  reset(code);setTab("bank");$("gErr").hidden=true;$("bkModal").hidden=true;$("pkModal").hidden=true;
+  $("startBtn").onclick=async()=>{await api(`/games/${code}/start`,{});tick()};
+  await tick();poll=setInterval(tick,2000);
+}
+// ----- Resume banner + routing
+async function resume(){
+  const r=await api("/session"),el=$("resume");
+  if(r.ok&&r.d.status!=="finished"){el.hidden=false;el.querySelector("a").href="#/game/"+r.d.gameId}else el.hidden=true;
+}
+function route(){
+  const h=location.hash||"#/";clearInterval(poll);
+  ["vPlay","vJoin","vGame"].forEach(id=>$(id).hidden=true);
+  if(h.startsWith("#/game/")){$("vGame").hidden=false;game(h.slice(7).toUpperCase())}
+  else if(h==="#/join"){$("vJoin").hidden=false;joinView()}
+  else{$("vPlay").hidden=false;resume()}
+  scrollTo(0,0);
+}
+addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
